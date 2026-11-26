@@ -30032,6 +30032,9 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "lookup_key": {
+                    "type": "string"
+                },
                 "metadata": {
                     "type": "object",
                     "additionalProperties": true
@@ -30306,6 +30309,9 @@ const docTemplate = `{
                 },
                 "group_id": {
                     "description": "GroupID is the id of the group to assign the feature to. Pass empty string to clear.",
+                    "type": "string"
+                },
+                "lookup_key": {
                     "type": "string"
                 },
                 "metadata": {
