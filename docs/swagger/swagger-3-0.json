@@ -8277,7 +8277,7 @@
           "Invoices"
         ],
         "summary": "Get invoice PDF",
-        "description": "Use when delivering an invoice PDF to the customer (e.g. email attachment or download). Use url=true for a presigned URL instead of binary. Use force_generate=true to regenerate and re-upload the PDF even if one already exists in S3.",
+        "description": "Use when delivering an invoice PDF to the customer (e.g. email attachment or download). Use url=true for a presigned URL instead of binary. Finalized and voided invoices are rendered once and then served from storage; drafts are re-rendered on every request. Use force_generate=true to regenerate and replace a stored PDF.",
         "operationId": "getInvoicePdf",
         "parameters": [
           {
@@ -8300,7 +8300,7 @@
           {
             "name": "force_generate",
             "in": "query",
-            "description": "Force regeneration of the PDF even if one already exists in S3 (default: false). Note: force_generate has no effect if invoice_pdf_url is already set on the invoice.",
+            "description": "Regenerate and replace the stored PDF of a finalized or voided invoice (default: false). Note: force_generate has no effect if invoice_pdf_url is already set on the invoice.",
             "schema": {
               "type": "boolean"
             }

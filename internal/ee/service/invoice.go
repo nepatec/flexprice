@@ -3527,7 +3527,14 @@ func (s *invoiceService) GetInvoicePDFUrl(ctx context.Context, req dto.InvoicePD
 		return "", err
 	}
 
-	key := storage.ObjectKey(bc.KeyPrefix, "", fmt.Sprintf("%s/%s", inv.TenantID, id), "pdf", false)
+	// Finalized and voided invoices are rendered once and then served (force_generate replaces the copy);
+	// anything else is a draft, re-rendered every time and kept away from the final key.
+	stored := inv.InvoiceStatus == types.InvoiceStatusFinalized || inv.InvoiceStatus == types.InvoiceStatusVoided
+	name := fmt.Sprintf("%s/%s", inv.TenantID, id)
+	if !stored {
+		name += "-draft"
+	}
+	key := storage.ObjectKey(bc.KeyPrefix, "", name, "pdf", false)
 
 	presignExpiry, parseErr := time.ParseDuration(bc.PresignExpiryDuration)
 	if parseErr != nil {
@@ -3536,7 +3543,7 @@ func (s *invoiceService) GetInvoicePDFUrl(ctx context.Context, req dto.InvoicePD
 			Mark(ierr.ErrValidation)
 	}
 
-	if !req.ForceGenerate {
+	if stored && !req.ForceGenerate {
 		exists, err := store.Exists(ctx, key)
 		if err != nil {
 			return "", err
