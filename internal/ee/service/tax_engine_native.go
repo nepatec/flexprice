@@ -42,8 +42,23 @@ func (e *nativeTaxEngine) Reverse(ctx context.Context, req dto.TaxReversalReques
 	return "", nil
 }
 
-// TaxIdentifiers returns nothing. Flexprice holds no registered tax numbers of its own, and a
-// natively taxed invoice has none to print.
+// TaxIdentifiers reads the VAT IDs from the tenant's and the customer's "vat_id" metadata.
+// A missing value yields an empty list, so the invoice renders without it.
 func (e *nativeTaxEngine) TaxIdentifiers(ctx context.Context, customerID string) ([]types.TaxIdentifier, []types.TaxIdentifier, error) {
-	return nil, nil, nil
+	t, err := e.TenantRepo.GetByID(ctx, types.GetTenantID(ctx))
+	if err != nil {
+		return nil, nil, err
+	}
+	c, err := e.CustomerRepo.Get(ctx, customerID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return vatIdentifiers(t.Metadata["vat_id"]), vatIdentifiers(c.Metadata["vat_id"]), nil
+}
+
+func vatIdentifiers(vatID string) []types.TaxIdentifier {
+	if vatID == "" {
+		return nil
+	}
+	return []types.TaxIdentifier{{Type: "eu_vat", Value: vatID}}
 }
