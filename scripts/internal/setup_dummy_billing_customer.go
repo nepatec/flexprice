@@ -198,7 +198,7 @@ func SetupDummyBillingCustomer() error {
 	)
 
 	typstCompiler := typst.DefaultCompiler(appLogger)
-	pdfGen := pdf.NewGenerator(cfg, typstCompiler)
+	pdfGen := pdf.NewGenerator(cfg, typstCompiler, appLogger)
 
 	params := service.ServiceParams{
 		Logger:                       appLogger,

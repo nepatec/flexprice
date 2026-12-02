@@ -1,6 +1,7 @@
 #import "default.typ" as template
 
 #let invoice-data = json(sys.inputs.path)
+#if "xml" in sys.inputs { pdf.attach("/factur-x.xml", read(sys.inputs.xml, encoding: none), relationship: "alternative", mime-type: "text/xml", description: "Factur-X/ZUGFeRD invoice") }
 
 // JSON null (e.g. Go nil slice) is Typst none; .at(key, default: ()) does not substitute when the key exists.
 #let json-array(data, key) = {

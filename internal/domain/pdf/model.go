@@ -10,6 +10,7 @@ import (
 // InvoiceData represents the data model for invoice PDF generation
 type InvoiceData struct {
 	Currency                   string     `json:"currency"`
+	CurrencyCode               string     `json:"currency_code"` // ISO 4217, e.g. EUR; Currency holds the symbol
 	Precision                  int32      `json:"precision"`
 	BannerImage                string     `json:"banner_image,omitempty"`
 	ID                         string     `json:"id"`
@@ -49,6 +50,9 @@ type InvoiceData struct {
 	// charge wording when the buyer accounts for the tax. Empty when none applies.
 	TaxNotice string `json:"tax_notice,omitempty"`
 
+	// TaxExemptionReasonCode is the invoice's types.TaxExemptionReasonCode, set when no tax is charged.
+	TaxExemptionReasonCode string `json:"tax_exemption_reason_code,omitempty"`
+
 	// Applied discounts (detailed breakdown)
 	AppliedDiscounts []AppliedDiscountData `json:"applied_discounts"`
 }
@@ -64,6 +68,9 @@ type BillerInfo struct {
 
 	// TaxIDs are the issuer's registered tax numbers. A compliant VAT invoice carries them.
 	TaxIDs []TaxIDData `json:"tax_ids,omitempty"`
+
+	// IBAN is the account the invoice is paid to (e-invoice payment means 58).
+	IBAN string `json:"iban,omitempty"`
 }
 
 // TaxIDData is one registered tax number rendered on the invoice.
@@ -115,6 +122,8 @@ type AppliedTaxData struct {
 	TaxRate       float64 `json:"tax_rate"`       // Rate value (e.g., 1.00 for fixed, 10.0 for 10%)
 	TaxableAmount float64 `json:"taxable_amount"` // Amount tax was calculated on
 	TaxAmount     float64 `json:"tax_amount"`     // Actual tax amount
+	// TaxBehavior is "inclusive" when the tax is inside the line amounts, otherwise "exclusive".
+	TaxBehavior string `json:"tax_behavior,omitempty"`
 
 	// Jurisdiction is the authority that imposed the tax, e.g. "India" or "Colorado". Set by
 	// an external engine only; it is what tells apart several rows of the same tax.

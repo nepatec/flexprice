@@ -3,6 +3,7 @@
 #import "default.typ": parse-date, format-date, format-currency, format-number
 
 #let invoice-data = json(sys.inputs.path)
+#if "xml" in sys.inputs { pdf.attach("/factur-x.xml", read(sys.inputs.xml, encoding: none), relationship: "alternative", mime-type: "text/xml", description: "Factur-X/ZUGFeRD invoice") }
 
 #let json-array(data, key) = {
   let v = data.at(key, default: none)

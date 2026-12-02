@@ -156,6 +156,11 @@ type BucketConfig struct {
 	Bucket                string `mapstructure:"bucket" validate:"required"`
 	PresignExpiryDuration string `mapstructure:"presign_expiry_duration" validate:"required"`
 	KeyPrefix             string `mapstructure:"key_prefix" validate:"omitempty"`
+	// S3-compatible store (MinIO) for invoices; empty keeps AWS endpoint and ambient credentials.
+	EndpointURL        string `mapstructure:"endpoint_url" validate:"omitempty"`
+	UsePathStyle       bool   `mapstructure:"use_path_style"`
+	AWSAccessKeyID     string `mapstructure:"access_key_id" validate:"omitempty"`
+	AWSSecretAccessKey string `mapstructure:"secret_access_key" validate:"omitempty"`
 }
 
 // Credential sources for FlexpriceS3ExportsConfig. Exactly one is active per

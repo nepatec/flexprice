@@ -94,3 +94,21 @@ func (s *InvoiceServiceSuite) TestGetInvoicePDFUrl_DraftNotUnderFinalKey() {
 	s.NotContains(objects.objects, inv.TenantID+"/"+inv.ID+".pdf")
 	s.Contains(objects.objects, inv.TenantID+"/"+inv.ID+"-draft.pdf")
 }
+
+func (s *InvoiceServiceSuite) TestGetInvoicePDFUrl_FinalizedFailsOnMissingTaxIDs() {
+	inv, gen, objects := s.withInvoicePDFStorage(types.InvoiceStatusFinalized)
+	s.selectStripeTaxEngine() // without a Stripe connection, so the tax IDs cannot be read
+
+	_, err := s.service.GetInvoicePDFUrl(s.GetContext(), dto.InvoicePDFRequest{InvoiceID: inv.ID})
+	s.Error(err)
+	s.Zero(gen.renders)
+	s.Empty(objects.objects)
+
+	// A draft is re-rendered on every request, so it still renders without them.
+	draft := *inv
+	draft.ID, draft.InvoiceStatus = types.GenerateUUIDWithPrefix(types.UUID_PREFIX_INVOICE), types.InvoiceStatusDraft
+	s.NoError(s.invoiceRepo.Create(s.GetContext(), &draft))
+	_, err = s.service.GetInvoicePDFUrl(s.GetContext(), dto.InvoicePDFRequest{InvoiceID: draft.ID})
+	s.NoError(err)
+	s.Equal(1, gen.renders)
+}
