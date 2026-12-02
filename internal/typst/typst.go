@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	ierr "github.com/flexprice/flexprice/internal/errors"
 	"github.com/flexprice/flexprice/internal/logger"
@@ -70,6 +71,20 @@ func WithFontDirs(fontDirs ...string) CompileOptsBuilder {
 func WithExtraArgs(extraArgs ...string) CompileOptsBuilder {
 	return func(c *CompileOpts) {
 		c.ExtraArgs = extraArgs
+	}
+}
+
+// WithInput appends a `--input key=path` argument for an absolute file path (converted like the JSON input path).
+func WithInput(key, path string) CompileOptsBuilder {
+	return func(c *CompileOpts) {
+		c.ExtraArgs = append(c.ExtraArgs, "--input", key+"="+toTypstRootPath(path))
+	}
+}
+
+// WithPDFStandard appends a `--pdf-standard` argument, e.g. "a-3b".
+func WithPDFStandard(standard string) CompileOptsBuilder {
+	return func(c *CompileOpts) {
+		c.ExtraArgs = append(c.ExtraArgs, "--pdf-standard", standard)
 	}
 }
 
@@ -210,7 +225,7 @@ func (c *compiler) CompileTemplate(
 	// Compile the template
 	compileOpts := CompileOpts{
 		InputFile: templatePath,
-		ExtraArgs: []string{"--input", fmt.Sprintf("path=%s", jsonFile.Name())},
+		ExtraArgs: []string{"--input", fmt.Sprintf("path=%s", toTypstRootPath(jsonFile.Name()))},
 	}
 
 	for _, opt := range opts {
@@ -218,6 +233,17 @@ func (c *compiler) CompileTemplate(
 	}
 
 	return c.CompileToBytes(compileOpts)
+}
+
+// toTypstRootPath converts an absolute file path to the form Typst functions like json() expect: relative to the
+// compile root "/" and with forward slashes. On Windows the volume is removed (the root is the current drive's root),
+// e.g. C:\Users\app\typst-1.json becomes /Users/app/typst-1.json; Unix paths are returned unchanged.
+func toTypstRootPath(path string) string {
+	path = filepath.ToSlash(strings.TrimPrefix(path, filepath.VolumeName(path)))
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	return path
 }
 
 // CleanupGeneratedFiles removes temporary files created during compilation
