@@ -52,6 +52,11 @@ func NewPlatformStorage(ctx context.Context, cfg *config.Configuration, provider
 			Bucket: bucket,
 			Region: region,
 		}
+		if purpose == PurposeInvoice {
+			inv := cfg.S3.InvoiceBucketConfig
+			s3Cfg.EndpointURL, s3Cfg.UsePathStyle = inv.EndpointURL, inv.UsePathStyle
+			s3Cfg.AWSAccessKeyID, s3Cfg.AWSSecretAccessKey = inv.AWSAccessKeyID, inv.AWSSecretAccessKey
+		}
 		// Export-scoped static keys: invoices must not pick them up.
 		if purpose == PurposeExport && cfg.FlexpriceS3Exports.AWSAccessKeyID != "" {
 			s3Cfg.AWSAccessKeyID = cfg.FlexpriceS3Exports.AWSAccessKeyID

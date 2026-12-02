@@ -2,7 +2,9 @@ package storage_test
 
 import (
 	"context"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/flexprice/flexprice/internal/config"
 	"github.com/flexprice/flexprice/internal/logger"
@@ -33,6 +35,29 @@ func TestNewPlatformStorage_S3Provider_ExplicitOverride(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, s)
 	require.Equal(t, storage.ProviderS3, s.Provider())
+}
+
+// TestNewPlatformStorage_S3Provider_InvoiceEndpoint proves the MinIO settings of
+// s3.invoice reach the client: the presigned URL carries endpoint, path style and key.
+func TestNewPlatformStorage_S3Provider_InvoiceEndpoint(t *testing.T) {
+	cfg := &config.Configuration{
+		S3: config.S3Config{
+			InvoiceBucketConfig: config.BucketConfig{
+				EndpointURL:        "http://minio:9000",
+				UsePathStyle:       true,
+				AWSAccessKeyID:     "minio-access",
+				AWSSecretAccessKey: "minio-secret",
+			},
+		},
+	}
+
+	s, err := storage.NewPlatformStorage(context.Background(), cfg, storage.ProviderS3, storage.PurposeInvoice, "flexprice-invoices", "eu-central-1", "", logger.NewNoopLogger())
+	require.NoError(t, err)
+
+	url, err := s.PresignGet(context.Background(), "t/inv.pdf", time.Hour)
+	require.NoError(t, err)
+	require.True(t, strings.HasPrefix(url, "http://minio:9000/flexprice-invoices/t/inv.pdf?"), url)
+	require.Contains(t, url, "X-Amz-Credential=minio-access")
 }
 
 // TestNewPlatformStorage_GCSProvider proves the GCS branch constructs

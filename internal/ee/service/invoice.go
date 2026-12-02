@@ -3679,11 +3679,15 @@ func (s *invoiceService) getInvoiceDataForPDFGen(
 	amountPaid, _ := inv.AmountPaid.Round(precision).Float64()
 	amountRemaining, _ := inv.AmountRemaining.Round(precision).Float64()
 
+	// A finalized or voided invoice is stored for good, so it must not render with a lookup missing.
+	stored := inv.InvoiceStatus == types.InvoiceStatusFinalized || inv.InvoiceStatus == types.InvoiceStatusVoided
+
 	// Read at render rather than stored: the rendered PDF is kept, so it freezes them itself.
-	// A failure costs the invoice its tax numbers, not the invoice, so it is logged and the
-	// document is produced without them.
 	billerTaxIDs, customerTaxIDs, err := s.taxIdentifiersForPDF(ctx, inv.CustomerID)
 	if err != nil {
+		if stored {
+			return nil, err
+		}
 		s.Logger.Error(ctx, "tax numbers could not be read, the invoice will render without them",
 			"error", err,
 			"invoice_id", inv.ID,
@@ -3696,6 +3700,8 @@ func (s *invoiceService) getInvoiceDataForPDFGen(
 		InvoiceNumber:              invoiceNum,
 		InvoiceStatus:              string(inv.InvoiceStatus),
 		Currency:                   types.GetCurrencySymbol(inv.Currency),
+		CurrencyCode:               strings.ToUpper(inv.Currency),
+		TaxExemptionReasonCode:     string(lo.FromPtr(inv.TaxExemptionReasonCode)),
 		Precision:                  types.GetCurrencyPrecision(inv.Currency),
 		AmountDue:                  total,
 		Subtotal:                   subtotal,
@@ -3903,6 +3909,9 @@ func (s *invoiceService) getInvoiceDataForPDFGen(
 	// Get applied taxes for detailed breakdown
 	appliedTaxes, err := s.getAppliedTaxesForPDF(ctx, inv.ID)
 	if err != nil {
+		if stored {
+			return nil, err
+		}
 		s.Logger.Info(context.Background(), "failed to get applied taxes for PDF", "error", err, "invoice_id", inv.ID)
 		// Don't fail PDF generation, just skip applied taxes section
 		appliedTaxes = []pdf.AppliedTaxData{}
@@ -3919,6 +3928,9 @@ func (s *invoiceService) getInvoiceDataForPDFGen(
 
 	appliedDiscounts, err := s.getAppliedDiscountsForPDF(ctx, inv)
 	if err != nil {
+		if stored {
+			return nil, err
+		}
 		s.Logger.Info(context.Background(), "failed to get applied discounts for PDF", "error", err, "invoice_id", inv.ID)
 		// Don't fail PDF generation, just skip applied discounts section
 		appliedDiscounts = []pdf.AppliedDiscountData{}
@@ -3929,7 +3941,7 @@ func (s *invoiceService) getInvoiceDataForPDFGen(
 }
 
 // taxIdentifiersForPDF asks the configured engine for both parties' registered tax numbers.
-// The native engine holds none, so a natively taxed invoice renders without them.
+// The native engine reads them from tenant and customer metadata.
 func (s *invoiceService) taxIdentifiersForPDF(ctx context.Context, customerID string) ([]types.TaxIdentifier, []types.TaxIdentifier, error) {
 	engine, err := NewTaxEngine(ctx, s.ServiceParams)
 	if err != nil {
@@ -3998,12 +4010,19 @@ func (s *invoiceService) getBillerInfo(t *tenant.Tenant, taxIDs []types.TaxIdent
 		TaxIDs:  toPDFTaxIDs(taxIDs),
 	}
 
+	if iban := t.Metadata["iban"]; iban != "" {
+		billerInfo.IBAN = iban
+		billerInfo.PaymentInstructions = "IBAN " + iban
+		if bic := t.Metadata["bic"]; bic != "" {
+			billerInfo.PaymentInstructions += " · BIC " + bic
+		}
+	}
+
 	if t.BillingDetails != (tenant.TenantBillingDetails{}) {
 		billingDetails := t.BillingDetails
 		billerInfo.Email = billingDetails.Email
 		// billerInfo.Website = billingDetails.Website //TODO: Add this
 		billerInfo.HelpEmail = billingDetails.HelpEmail
-		// billerInfo.PaymentInstructions = billingDetails.PaymentInstructions //TODO: Add this
 
 		billerInfo.Address = pdf.AddressInfo{
 			Street:     billingDetails.Address.FormatAddressLines(),
@@ -5614,6 +5633,7 @@ func (s *invoiceService) getAppliedTaxesForPDF(ctx context.Context, invoiceID st
 			TaxRate:       taxRateValue,
 			TaxableAmount: taxableAmount,
 			TaxAmount:     taxAmount,
+			TaxBehavior:   string(appliedTax.TaxBehavior),
 			Jurisdiction:  lo.Ternary(jurisdiction == "", emptyCell, jurisdiction),
 			// AppliedAt:     appliedTax.AppliedAt.Format("Jan 02, 2006"),
 		}
