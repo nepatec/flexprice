@@ -11,6 +11,7 @@ import (
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/flexprice/flexprice/internal/config"
 	ierr "github.com/flexprice/flexprice/internal/errors"
+	"github.com/flexprice/flexprice/internal/httpclient"
 	"github.com/flexprice/flexprice/internal/logger"
 	"github.com/flexprice/flexprice/internal/metrics/metricstest"
 	"github.com/flexprice/flexprice/internal/types"
@@ -155,6 +156,53 @@ func TestAbsorbDeliveryError_RealErrorNoPanicWithoutRepo(t *testing.T) {
 			EventName: types.WebhookEventCustomerCreated,
 		}, "mid")
 	})
+}
+
+type stubBuilder struct{}
+
+func (stubBuilder) BuildPayload(context.Context, types.WebhookEventName, json.RawMessage) (json.RawMessage, error) {
+	return json.RawMessage(`{}`), nil
+}
+
+type stubBuilderFactory struct{}
+
+func (stubBuilderFactory) GetBuilder(types.WebhookEventName) (payload.PayloadBuilder, error) {
+	return stubBuilder{}, nil
+}
+
+// capturingClient records the request and fails, so the delivery stops before the system_events update.
+type capturingClient struct{ url string }
+
+func (c *capturingClient) Send(_ context.Context, req *httpclient.Request) (*httpclient.Response, error) {
+	c.url = req.URL
+	return nil, errors.New("not sent")
+}
+
+// The native endpoint is configured per tenant; the placeholder makes it carry the event's environment.
+func TestDeliverNative_EndpointCarriesTheEnvironment(t *testing.T) {
+	client := &capturingClient{}
+	h := &handler{
+		config: &config.Webhook{
+			Enabled: true,
+			Tenants: map[string]config.TenantWebhookConfig{
+				"ten_1": {Enabled: true, Endpoint: "http://localhost:8080/webhooks/{environment_id}"},
+			},
+		},
+		factory: stubBuilderFactory{},
+		client:  client,
+		logger:  testLogger(t),
+	}
+
+	err := h.deliverNative(context.Background(), &types.WebhookEvent{
+		ID:            "sev_1",
+		TenantID:      "ten_1",
+		EnvironmentID: "env_1",
+		EventName:     types.WebhookEventCustomerCreated,
+		Timestamp:     time.Now().UTC(),
+	}, "msg-uuid")
+
+	require.Error(t, err)
+	require.Equal(t, "http://localhost:8080/webhooks/env_1", client.url)
 }
 
 type stubBuilders struct{ err error }
