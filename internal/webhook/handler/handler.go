@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/ThreeDotsLabs/watermill/message"
@@ -393,7 +394,7 @@ func (h *handler) deliverNative(ctx context.Context, event *types.WebhookEvent, 
 
 	req := &httpclient.Request{
 		Method:  "POST",
-		URL:     tenantCfg.Endpoint,
+		URL:     strings.ReplaceAll(tenantCfg.Endpoint, config.WebhookEndpointEnvironmentPlaceholder, event.EnvironmentID),
 		Headers: tenantCfg.Headers,
 		Body:    webHookPayload,
 	}
