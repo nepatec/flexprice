@@ -25,6 +25,12 @@ type Webhook struct {
 	EventCascadingEnabled bool                           `mapstructure:"event_cascading_enabled" default:"false"`
 }
 
+// WebhookEndpointEnvironmentPlaceholder in a tenant's endpoint is replaced by the
+// environment ID of the delivered event. The endpoint is configured per tenant, so
+// this is how a receiver of several environments learns which one an event is from
+// (most payloads do not name it), e.g. "https://host/webhooks/{environment_id}".
+const WebhookEndpointEnvironmentPlaceholder = "{environment_id}"
+
 // TenantWebhookConfig represents webhook configuration for a specific tenant.
 // The json tags serve FLEXPRICE_WEBHOOK_TENANTS_JSON and must match the
 // mapstructure (config.yaml) names.
