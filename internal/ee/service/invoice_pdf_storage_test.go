@@ -56,6 +56,7 @@ func (s *InvoiceServiceSuite) withInvoicePDFStorage(status types.InvoiceStatus) 
 		BaseModel:     types.GetDefaultBaseModel(ctx),
 	}
 	s.NoError(s.invoiceRepo.Create(ctx, inv))
+	s.NotEmpty(inv.EnvironmentID)
 
 	gen := &countingPDFGenerator{}
 	objects := newFakeImportStorage()
@@ -74,7 +75,7 @@ func (s *InvoiceServiceSuite) TestGetInvoicePDFUrl_FinalizedStoredOnce() {
 	s.NoError(err)
 	s.Equal(1, gen.renders)
 	s.Equal(first, second)
-	s.Contains(objects.objects, inv.TenantID+"/"+inv.ID+".pdf")
+	s.Contains(objects.objects, invoicePDFDir(inv)+inv.ID+".pdf")
 
 	// force_generate replaces the stored copy.
 	_, err = s.service.GetInvoicePDFUrl(s.GetContext(), dto.InvoicePDFRequest{InvoiceID: inv.ID, ForceGenerate: true})
@@ -91,8 +92,12 @@ func (s *InvoiceServiceSuite) TestGetInvoicePDFUrl_DraftNotUnderFinalKey() {
 	}
 
 	s.Equal(2, gen.renders)
-	s.NotContains(objects.objects, inv.TenantID+"/"+inv.ID+".pdf")
-	s.Contains(objects.objects, inv.TenantID+"/"+inv.ID+"-draft.pdf")
+	s.NotContains(objects.objects, invoicePDFDir(inv)+inv.ID+".pdf")
+	s.Contains(objects.objects, invoicePDFDir(inv)+inv.ID+"-draft.pdf")
+}
+
+func invoicePDFDir(inv *invoice.Invoice) string {
+	return inv.TenantID + "/" + inv.EnvironmentID + "/" + inv.CustomerID + "/"
 }
 
 func (s *InvoiceServiceSuite) TestGetInvoicePDFUrl_FinalizedFailsOnMissingTaxIDs() {
