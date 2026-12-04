@@ -370,11 +370,19 @@ func (s *planService) DeletePlan(ctx context.Context, id string) error {
 			Mark(ierr.ErrInvalidOperation)
 	}
 
-	err = s.PlanRepo.Delete(ctx, plan)
-	if err != nil {
-		return err
-	}
-	return nil
+	// The plan's entitlements are deleted with it, otherwise they keep their features from being deleted.
+	return s.DB.WithTx(ctx, func(txCtx context.Context) error {
+		entitlements, err := s.EntitlementRepo.ListByEntity(txCtx, types.ENTITLEMENT_ENTITY_TYPE_PLAN, id)
+		if err != nil {
+			return err
+		}
+		if err := s.EntitlementRepo.DeleteBulk(txCtx, lo.Map(entitlements, func(e *domainEntitlement.Entitlement, _ int) string {
+			return e.ID
+		})); err != nil {
+			return err
+		}
+		return s.PlanRepo.Delete(txCtx, plan)
+	})
 }
 
 // SyncPlanPrices synchronizes a single subscription with plan prices

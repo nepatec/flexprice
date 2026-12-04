@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/flexprice/flexprice/internal/api/dto"
+	"github.com/flexprice/flexprice/internal/domain/entitlement"
 	"github.com/flexprice/flexprice/internal/domain/feature"
 	"github.com/flexprice/flexprice/internal/domain/meter"
 	"github.com/flexprice/flexprice/internal/domain/plan"
@@ -237,6 +238,30 @@ func (s *PlanServiceSuite) TestDeletePlan() {
 	// Ensure the plan no longer exists
 	_, err = s.GetStores().PlanRepo.Get(s.GetContext(), "plan-1")
 	s.Error(err)
+}
+
+func (s *PlanServiceSuite) TestDeletePlan_DeletesItsEntitlements() {
+	ctx := s.GetContext()
+	for _, planID := range []string{"plan-del", "plan-keep"} {
+		s.NoError(s.GetStores().PlanRepo.Create(ctx, &plan.Plan{ID: planID, Name: planID, BaseModel: types.GetDefaultBaseModel(ctx)}))
+		_, err := s.GetStores().EntitlementRepo.Create(ctx, &entitlement.Entitlement{
+			ID:          "ent-" + planID,
+			EntityType:  types.ENTITLEMENT_ENTITY_TYPE_PLAN,
+			EntityID:    planID,
+			FeatureID:   "feat-1",
+			FeatureType: types.FeatureTypeBoolean,
+			IsEnabled:   true,
+			BaseModel:   types.GetDefaultBaseModel(ctx),
+		})
+		s.NoError(err)
+	}
+
+	s.NoError(s.service.DeletePlan(ctx, "plan-del"))
+
+	_, err := s.GetStores().EntitlementRepo.Get(ctx, "ent-plan-del")
+	s.Error(err)
+	_, err = s.GetStores().EntitlementRepo.Get(ctx, "ent-plan-keep")
+	s.NoError(err)
 }
 
 func (s *PlanServiceSuite) TestSyncPlanPrices_Price_Synchronization() {
