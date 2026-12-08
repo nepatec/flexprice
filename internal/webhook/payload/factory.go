@@ -247,6 +247,8 @@ func NewPayloadBuilderFactory(services *Services) PayloadBuilderFactory {
 		return NewCheckoutSessionPayloadBuilder(f.services)
 	}
 
+	registerCatalogBuilders(f.builders)
+
 	return f
 }
 

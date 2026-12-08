@@ -126,6 +126,7 @@ func (s *priceService) CreatePrice(ctx context.Context, req dto.CreatePriceReque
 	if err := s.PriceRepo.Create(ctx, p); err != nil {
 		return nil, err
 	}
+	publishPriceEvent(ctx, s.ServiceParams, types.WebhookEventPriceCreated, p)
 
 	response := &dto.PriceResponse{Price: p}
 
@@ -427,6 +428,7 @@ func (s *priceService) CreateBulkPrice(ctx context.Context, req dto.CreateBulkPr
 		for _, p := range prices {
 			priceResp := &dto.PriceResponse{Price: p}
 			response.Items = append(response.Items, priceResp)
+			publishPriceEvent(txCtx, s.ServiceParams, types.WebhookEventPriceCreated, p)
 		}
 
 		return nil
@@ -1032,6 +1034,7 @@ func (s *priceService) UpdatePrice(ctx context.Context, id string, req dto.Updat
 			if err := s.PriceRepo.Update(ctx, existingPrice, bumpSequence); err != nil {
 				return err
 			}
+			publishPriceEvent(ctx, s.ServiceParams, types.WebhookEventPriceUpdated, existingPrice)
 
 			// Convert update request to create request - this handles all the field mapping
 			createReq := req.ToCreatePriceRequest(existingPrice)
@@ -1104,6 +1107,7 @@ func (s *priceService) UpdatePrice(ctx context.Context, id string, req dto.Updat
 		if err := s.PriceRepo.Update(ctx, existingPrice, bumpSequence); err != nil {
 			return nil, err
 		}
+		publishPriceEvent(ctx, s.ServiceParams, types.WebhookEventPriceUpdated, existingPrice)
 
 		response := &dto.PriceResponse{Price: existingPrice}
 
@@ -1159,6 +1163,7 @@ func (s *priceService) DeletePrice(ctx context.Context, id string, req dto.Delet
 	if err := s.PriceRepo.Update(ctx, price, true); err != nil {
 		return err
 	}
+	publishPriceEvent(ctx, s.ServiceParams, types.WebhookEventPriceDeleted, price)
 
 	return nil
 }

@@ -14792,6 +14792,15 @@ definitions:
     - WalletTypePostPaid
   types.WebhookEventName:
     enum:
+    - plan.created
+    - plan.updated
+    - plan.deleted
+    - addon.created
+    - addon.updated
+    - addon.deleted
+    - price.created
+    - price.updated
+    - price.deleted
     - subscription.created
     - subscription.draft.created
     - subscription.activated
@@ -14859,6 +14868,15 @@ definitions:
     - event.rejected
     type: string
     x-enum-varnames:
+    - WebhookEventPlanCreated
+    - WebhookEventPlanUpdated
+    - WebhookEventPlanDeleted
+    - WebhookEventAddonCreated
+    - WebhookEventAddonUpdated
+    - WebhookEventAddonDeleted
+    - WebhookEventPriceCreated
+    - WebhookEventPriceUpdated
+    - WebhookEventPriceDeleted
     - WebhookEventSubscriptionCreated
     - WebhookEventSubscriptionDraftCreated
     - WebhookEventSubscriptionActivated
@@ -16046,6 +16064,13 @@ definitions:
         description: Sent as additional_field1 on the PayPal gateway. Required when
           PayPal is selected.
     type: object
+  webhookDto.AddonWebhookPayload:
+    properties:
+      addon:
+        $ref: '#/definitions/AddonResponse'
+      event_type:
+        $ref: '#/definitions/types.WebhookEventName'
+    type: object
   webhookDto.AlertWebhookPayload:
     properties:
       alert_status:
@@ -16532,6 +16557,13 @@ definitions:
           $ref: '#/definitions/webhookDto.Price'
         type: array
     type: object
+  webhookDto.PlanWebhookPayload:
+    properties:
+      event_type:
+        $ref: '#/definitions/types.WebhookEventName'
+      plan:
+        $ref: '#/definitions/PlanResponse'
+    type: object
   webhookDto.Price:
     properties:
       amount:
@@ -16580,6 +16612,13 @@ definitions:
         $ref: '#/definitions/price.JSONBTransformQuantity'
       type:
         $ref: '#/definitions/types.PriceType'
+    type: object
+  webhookDto.PriceWebhookPayload:
+    properties:
+      event_type:
+        $ref: '#/definitions/types.WebhookEventName'
+      price:
+        $ref: '#/definitions/PriceResponse'
     type: object
   webhookDto.ProviderDetails:
     properties:
@@ -26890,6 +26929,51 @@ paths:
       summary: Query wallet transactions
       tags:
       - Wallets
+  /webhook-events/addon.created:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a new addon is created. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.AddonWebhookPayload'
+      summary: addon.created
+      tags:
+      - Webhook Events
+  /webhook-events/addon.deleted:
+    post:
+      consumes:
+      - application/json
+      description: Fired when an addon is archived. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.AddonWebhookPayload'
+      summary: addon.deleted
+      tags:
+      - Webhook Events
+  /webhook-events/addon.updated:
+    post:
+      consumes:
+      - application/json
+      description: Fired when an addon is updated. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.AddonWebhookPayload'
+      summary: addon.updated
+      tags:
+      - Webhook Events
   /webhook-events/checkout.session.completed:
     post:
       consumes:
@@ -27437,6 +27521,102 @@ paths:
           schema:
             $ref: '#/definitions/webhookDto.PaymentWebhookPayload'
       summary: payment.updated
+      tags:
+      - Webhook Events
+  /webhook-events/plan.created:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a new plan is created. A cloned plan (also by an environment
+        clone) contains the prices created with it (no price.created for them). Doc-only
+        for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PlanWebhookPayload'
+      summary: plan.created
+      tags:
+      - Webhook Events
+  /webhook-events/plan.deleted:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a plan is archived. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PlanWebhookPayload'
+      summary: plan.deleted
+      tags:
+      - Webhook Events
+  /webhook-events/plan.updated:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a plan is updated. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PlanWebhookPayload'
+      summary: plan.updated
+      tags:
+      - Webhook Events
+  /webhook-events/price.created:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a new price of a plan or addon is created (also when
+        an update of the amount replaces a price, not for the prices of a cloned plan).
+        Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PriceWebhookPayload'
+      summary: price.created
+      tags:
+      - Webhook Events
+  /webhook-events/price.deleted:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a price of a plan or addon is terminated. Doc-only for
+        parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PriceWebhookPayload'
+      summary: price.deleted
+      tags:
+      - Webhook Events
+  /webhook-events/price.updated:
+    post:
+      consumes:
+      - application/json
+      description: Fired when a price of a plan or addon is updated or terminated
+        by an update of the amount. Doc-only for parsing.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Webhook payload
+          schema:
+            $ref: '#/definitions/webhookDto.PriceWebhookPayload'
+      summary: price.updated
       tags:
       - Webhook Events
   /webhook-events/refund.created:

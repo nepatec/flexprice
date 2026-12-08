@@ -227,7 +227,12 @@ func (a *EnvironmentActivities) cloneFeat(
 			newFeature.MeterID = newMeter.ID
 		}
 
-		return a.params.FeatureRepo.Create(txCtx, newFeature)
+		if err := a.params.FeatureRepo.Create(txCtx, newFeature); err != nil {
+			return err
+		}
+		// Announced like a created feature
+		service.PublishFeatureEvent(txCtx, a.params, types.WebhookEventFeatureCreated, newFeature.ID)
+		return nil
 	})
 	if err != nil {
 		return "", err
@@ -506,11 +511,17 @@ func (a *EnvironmentActivities) clonePlan(
 				return fmt.Errorf("failed to create entitlements: %w", err)
 			}
 		}
+		// Announced like created entitlements
+		for _, e := range newEntitlements {
+			service.PublishEntitlementEvent(txCtx, a.params, types.WebhookEventEntitlementCreated, e.ID)
+		}
 		for _, batch := range lo.Chunk(newGrants, batchSize) {
 			if _, err := a.params.CreditGrantRepo.CreateBulk(txCtx, batch); err != nil {
 				return fmt.Errorf("failed to create credit grants: %w", err)
 			}
 		}
+		// Announced like a created plan (with its prices)
+		service.PublishPlanEvent(txCtx, a.params, types.WebhookEventPlanCreated, newPlan, newPrices)
 		return nil
 	})
 	if err != nil {

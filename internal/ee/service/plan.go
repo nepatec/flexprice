@@ -47,6 +47,7 @@ func (s *planService) CreatePlan(ctx context.Context, req dto.CreatePlanRequest)
 	if err := s.PlanRepo.Create(ctx, plan); err != nil {
 		return nil, err
 	}
+	PublishPlanEvent(ctx, s.ServiceParams, types.WebhookEventPlanCreated, plan, nil)
 
 	return &dto.CreatePlanResponse{Plan: plan}, nil
 }
@@ -320,6 +321,7 @@ func (s *planService) UpdatePlan(ctx context.Context, id string, req dto.UpdateP
 			return err
 		}
 
+		PublishPlanEvent(ctx, s.ServiceParams, types.WebhookEventPlanUpdated, plan, nil)
 		return nil
 	})
 
@@ -381,7 +383,15 @@ func (s *planService) DeletePlan(ctx context.Context, id string) error {
 		})); err != nil {
 			return err
 		}
-		return s.PlanRepo.Delete(txCtx, plan)
+		for _, e := range entitlements {
+			PublishEntitlementEvent(txCtx, s.ServiceParams, types.WebhookEventEntitlementDeleted, e.ID)
+		}
+		if err := s.PlanRepo.Delete(txCtx, plan); err != nil {
+			return err
+		}
+		plan.Status = types.StatusArchived
+		PublishPlanEvent(txCtx, s.ServiceParams, types.WebhookEventPlanDeleted, plan, nil)
+		return nil
 	})
 }
 
@@ -1064,6 +1074,9 @@ func (s *planService) ClonePlan(ctx context.Context, id string, req dto.ClonePla
 			}
 			entitlementsCreated = append(entitlementsCreated, created...)
 		}
+		for _, e := range entitlementsCreated {
+			PublishEntitlementEvent(txCtx, s.ServiceParams, types.WebhookEventEntitlementCreated, e.ID)
+		}
 		for _, batch := range lo.Chunk(newGrants, createBatchSize) {
 			created, err := s.CreditGrantRepo.CreateBulk(txCtx, batch)
 			if err != nil {
@@ -1071,6 +1084,7 @@ func (s *planService) ClonePlan(ctx context.Context, id string, req dto.ClonePla
 			}
 			grantsCreated = append(grantsCreated, created...)
 		}
+		PublishPlanEvent(txCtx, s.ServiceParams, types.WebhookEventPlanCreated, newPlan, newPrices)
 		return nil
 	})
 	if err != nil {
