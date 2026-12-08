@@ -63,6 +63,7 @@ func (s *addonService) CreateAddon(ctx context.Context, req dto.CreateAddonReque
 	if err := s.AddonRepo.Create(ctx, domainAddon); err != nil {
 		return nil, err
 	}
+	publishAddonEvent(ctx, s.ServiceParams, types.WebhookEventAddonCreated, domainAddon)
 
 	// Return response
 	return &dto.CreateAddonResponse{
@@ -355,6 +356,7 @@ func (s *addonService) UpdateAddon(ctx context.Context, id string, req dto.Updat
 	if err := s.AddonRepo.Update(ctx, domainAddon); err != nil {
 		return nil, err
 	}
+	publishAddonEvent(ctx, s.ServiceParams, types.WebhookEventAddonUpdated, domainAddon)
 
 	return &dto.AddonResponse{
 		Addon: domainAddon,
@@ -387,7 +389,7 @@ func (s *addonService) DeleteAddon(ctx context.Context, id string) error {
 	}
 
 	// Check if addon exists
-	_, err := s.AddonRepo.GetByID(ctx, id)
+	domainAddon, err := s.AddonRepo.GetByID(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -439,6 +441,8 @@ func (s *addonService) DeleteAddon(ctx context.Context, id string) error {
 			}).
 			Mark(ierr.ErrSystem)
 	}
+	domainAddon.Status = types.StatusArchived
+	publishAddonEvent(ctx, s.ServiceParams, types.WebhookEventAddonDeleted, domainAddon)
 
 	s.Logger.Info(ctx, "addon deleted successfully",
 		"addon_id", id)

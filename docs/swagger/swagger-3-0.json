@@ -17958,6 +17958,69 @@
         ]
       }
     },
+    "/webhook-events/addon.created": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "addon.created",
+        "description": "Fired when a new addon is created. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.AddonWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/addon.deleted": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "addon.deleted",
+        "description": "Fired when an addon is archived. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.AddonWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/addon.updated": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "addon.updated",
+        "description": "Fired when an addon is updated. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.AddonWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/webhook-events/checkout.session.completed": {
       "post": {
         "tags": [
@@ -18665,6 +18728,132 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/webhookDto.PaymentWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/plan.created": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "plan.created",
+        "description": "Fired when a new plan is created. A cloned plan (also by an environment clone) contains the prices created with it (no price.created for them). Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PlanWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/plan.deleted": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "plan.deleted",
+        "description": "Fired when a plan is archived. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PlanWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/plan.updated": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "plan.updated",
+        "description": "Fired when a plan is updated. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PlanWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/price.created": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "price.created",
+        "description": "Fired when a new price of a plan or addon is created (also when an update of the amount replaces a price, not for the prices of a cloned plan). Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PriceWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/price.deleted": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "price.deleted",
+        "description": "Fired when a price of a plan or addon is terminated. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PriceWebhookPayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook-events/price.updated": {
+      "post": {
+        "tags": [
+          "Webhook Events"
+        ],
+        "summary": "price.updated",
+        "description": "Fired when a price of a plan or addon is updated or terminated by an update of the amount. Doc-only for parsing.",
+        "responses": {
+          "200": {
+            "description": "Webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookDto.PriceWebhookPayload"
                 }
               }
             }
@@ -39191,6 +39380,15 @@
       "types.WebhookEventName": {
         "type": "string",
         "enum": [
+          "plan.created",
+          "plan.updated",
+          "plan.deleted",
+          "addon.created",
+          "addon.updated",
+          "addon.deleted",
+          "price.created",
+          "price.updated",
+          "price.deleted",
           "subscription.created",
           "subscription.draft.created",
           "subscription.activated",
@@ -39258,6 +39456,15 @@
           "event.rejected"
         ],
         "x-enum-varnames": [
+          "WebhookEventPlanCreated",
+          "WebhookEventPlanUpdated",
+          "WebhookEventPlanDeleted",
+          "WebhookEventAddonCreated",
+          "WebhookEventAddonUpdated",
+          "WebhookEventAddonDeleted",
+          "WebhookEventPriceCreated",
+          "WebhookEventPriceUpdated",
+          "WebhookEventPriceDeleted",
           "WebhookEventSubscriptionCreated",
           "WebhookEventSubscriptionDraftCreated",
           "WebhookEventSubscriptionActivated",
@@ -40820,6 +41027,17 @@
         },
         "x-speakeasy-name-override": "ZohoPaymentGatewaySettings"
       },
+      "webhookDto.AddonWebhookPayload": {
+        "type": "object",
+        "properties": {
+          "addon": {
+            "$ref": "#/components/schemas/AddonResponse"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/types.WebhookEventName"
+          }
+        }
+      },
       "webhookDto.AlertWebhookPayload": {
         "type": "object",
         "properties": {
@@ -41573,6 +41791,17 @@
           }
         }
       },
+      "webhookDto.PlanWebhookPayload": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "$ref": "#/components/schemas/types.WebhookEventName"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanResponse"
+          }
+        }
+      },
       "webhookDto.Price": {
         "type": "object",
         "properties": {
@@ -41644,6 +41873,17 @@
           },
           "type": {
             "$ref": "#/components/schemas/types.PriceType"
+          }
+        }
+      },
+      "webhookDto.PriceWebhookPayload": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "$ref": "#/components/schemas/types.WebhookEventName"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceResponse"
           }
         }
       },

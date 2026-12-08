@@ -14871,6 +14871,75 @@ const docTemplate = `{
                 }
             }
         },
+        "/webhook-events/addon.created": {
+            "post": {
+                "description": "Fired when a new addon is created. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "addon.created",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.AddonWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/addon.deleted": {
+            "post": {
+                "description": "Fired when an addon is archived. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "addon.deleted",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.AddonWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/addon.updated": {
+            "post": {
+                "description": "Fired when an addon is updated. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "addon.updated",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.AddonWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
         "/webhook-events/checkout.session.completed": {
             "post": {
                 "description": "Fired when payment is confirmed; the subscription is now active and the invoice is finalized. Doc-only for parsing.",
@@ -15648,6 +15717,144 @@ const docTemplate = `{
                         "description": "Webhook payload",
                         "schema": {
                             "$ref": "#/definitions/webhookDto.PaymentWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/plan.created": {
+            "post": {
+                "description": "Fired when a new plan is created. A cloned plan (also by an environment clone) contains the prices created with it (no price.created for them). Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "plan.created",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PlanWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/plan.deleted": {
+            "post": {
+                "description": "Fired when a plan is archived. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "plan.deleted",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PlanWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/plan.updated": {
+            "post": {
+                "description": "Fired when a plan is updated. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "plan.updated",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PlanWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/price.created": {
+            "post": {
+                "description": "Fired when a new price of a plan or addon is created (also when an update of the amount replaces a price, not for the prices of a cloned plan). Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "price.created",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PriceWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/price.deleted": {
+            "post": {
+                "description": "Fired when a price of a plan or addon is terminated. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "price.deleted",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PriceWebhookPayload"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook-events/price.updated": {
+            "post": {
+                "description": "Fired when a price of a plan or addon is updated or terminated by an update of the amount. Doc-only for parsing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Webhook Events"
+                ],
+                "summary": "price.updated",
+                "responses": {
+                    "200": {
+                        "description": "Webhook payload",
+                        "schema": {
+                            "$ref": "#/definitions/webhookDto.PriceWebhookPayload"
                         }
                     }
                 }
@@ -36856,6 +37063,15 @@ const docTemplate = `{
         "types.WebhookEventName": {
             "type": "string",
             "enum": [
+                "plan.created",
+                "plan.updated",
+                "plan.deleted",
+                "addon.created",
+                "addon.updated",
+                "addon.deleted",
+                "price.created",
+                "price.updated",
+                "price.deleted",
                 "subscription.created",
                 "subscription.draft.created",
                 "subscription.activated",
@@ -36923,6 +37139,15 @@ const docTemplate = `{
                 "event.rejected"
             ],
             "x-enum-varnames": [
+                "WebhookEventPlanCreated",
+                "WebhookEventPlanUpdated",
+                "WebhookEventPlanDeleted",
+                "WebhookEventAddonCreated",
+                "WebhookEventAddonUpdated",
+                "WebhookEventAddonDeleted",
+                "WebhookEventPriceCreated",
+                "WebhookEventPriceUpdated",
+                "WebhookEventPriceDeleted",
                 "WebhookEventSubscriptionCreated",
                 "WebhookEventSubscriptionDraftCreated",
                 "WebhookEventSubscriptionActivated",
@@ -38483,6 +38708,17 @@ const docTemplate = `{
                 }
             }
         },
+        "webhookDto.AddonWebhookPayload": {
+            "type": "object",
+            "properties": {
+                "addon": {
+                    "$ref": "#/definitions/AddonResponse"
+                },
+                "event_type": {
+                    "$ref": "#/definitions/types.WebhookEventName"
+                }
+            }
+        },
         "webhookDto.AlertWebhookPayload": {
             "type": "object",
             "properties": {
@@ -39224,6 +39460,17 @@ const docTemplate = `{
                 }
             }
         },
+        "webhookDto.PlanWebhookPayload": {
+            "type": "object",
+            "properties": {
+                "event_type": {
+                    "$ref": "#/definitions/types.WebhookEventName"
+                },
+                "plan": {
+                    "$ref": "#/definitions/PlanResponse"
+                }
+            }
+        },
         "webhookDto.Price": {
             "type": "object",
             "properties": {
@@ -39295,6 +39542,17 @@ const docTemplate = `{
                 },
                 "type": {
                     "$ref": "#/definitions/types.PriceType"
+                }
+            }
+        },
+        "webhookDto.PriceWebhookPayload": {
+            "type": "object",
+            "properties": {
+                "event_type": {
+                    "$ref": "#/definitions/types.WebhookEventName"
+                },
+                "price": {
+                    "$ref": "#/definitions/PriceResponse"
                 }
             }
         },
