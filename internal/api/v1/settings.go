@@ -26,6 +26,18 @@ func NewSettingsHandler(
 	}
 }
 
+// @Summary Get setting by key
+// @ID getSettingByKey
+// @Description Get the tenant/environment setting stored under the given key.
+// @Tags Settings
+// @Produce json
+// @Security ApiKeyAuth
+// @x-scope "read"
+// @Param key path string true "Setting key"
+// @Success 200 {object} dto.SettingResponse
+// @Failure 404 {object} ierr.ErrorResponse "Not found"
+// @Failure 500 {object} ierr.ErrorResponse "Server error"
+// @Router /settings/{key} [get]
 func (h *SettingsHandler) GetSettingByKey(c *gin.Context) {
 	keyStr := c.Param("key")
 	key := types.SettingKey(keyStr)

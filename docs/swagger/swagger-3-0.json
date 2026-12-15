@@ -12507,6 +12507,65 @@
         ]
       }
     },
+    "/settings/{key}": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get setting by key",
+        "description": "Get the tenant/environment setting stored under the given key.",
+        "operationId": "getSettingByKey",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "Setting key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "x-scope": "read"
+      }
+    },
     "/subscriptions": {
       "post": {
         "tags": [
@@ -30160,6 +30219,47 @@
           }
         }
       },
+      "SettingResponse": {
+        "type": "object",
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "environment_id": {
+            "type": "string",
+            "description": "EnvironmentID is the environment identifier for the setting"
+          },
+          "id": {
+            "type": "string",
+            "description": "ID is the unique identifier for the setting"
+          },
+          "key": {
+            "$ref": "#/components/schemas/types.SettingKey"
+          },
+          "status": {
+            "$ref": "#/components/schemas/types.Status"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Value is the JSON value of the setting"
+          }
+        }
+      },
       "SourceUsageItem": {
         "type": "object",
         "properties": {
@@ -40960,6 +41060,60 @@
           "RevenueReportGroupByPOB"
         ],
         "x-speakeasy-name-override": "RevenueReportGroupBy"
+      },
+      "types.SettingKey": {
+        "type": "string",
+        "enum": [
+          "invoice_config",
+          "subscription_config",
+          "invoice_pdf_config",
+          "tenant_config",
+          "customer_onboarding",
+          "wallet_balance_alert_config",
+          "subscription_alert_config",
+          "entitlement_alert_config",
+          "prepare_processed_events_config",
+          "custom_analytics_config",
+          "customer_portal_config",
+          "event_ingestion_filter",
+          "bonus_credits_topup_config",
+          "payment_mandate_limits",
+          "draft_invoice_recompute_config",
+          "saml_config",
+          "wallet_topup_config",
+          "custom_currency_config",
+          "revenue_analytics_config",
+          "usage_alert_config",
+          "tax_config",
+          "commitments_v2",
+          "revenue_recognition_config"
+        ],
+        "x-enum-varnames": [
+          "SettingKeyInvoiceConfig",
+          "SettingKeySubscriptionConfig",
+          "SettingKeyInvoicePDFConfig",
+          "SettingKeyTenantConfig",
+          "SettingKeyCustomerOnboarding",
+          "SettingKeyWalletBalanceAlertConfig",
+          "SettingKeySubscriptionAlertConfig",
+          "SettingKeyEntitlementAlertConfig",
+          "SettingKeyPrepareProcessedEvents",
+          "SettingKeyCustomAnalytics",
+          "SettingKeyCustomerPortalConfig",
+          "SettingKeyEventIngestionFilter",
+          "SettingKeyBonusCreditsTopupConfig",
+          "SettingKeyPaymentMandateLimits",
+          "SettingKeyDraftInvoiceRecomputeConfig",
+          "SettingKeySAMLConfig",
+          "SettingKeyWalletTopupConfig",
+          "SettingKeyCustomCurrencyConfig",
+          "SettingKeyRevenueAnalyticsConfig",
+          "SettingKeyUsageAlertConfig",
+          "SettingKeyTaxConfig",
+          "SettingKeyCommitmentsV2",
+          "SettingKeyRevenueRecognitionConfig"
+        ],
+        "x-speakeasy-name-override": "SettingKey"
       },
       "types.TenantInternalStatus": {
         "type": "string",

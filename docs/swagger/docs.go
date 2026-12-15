@@ -10359,6 +10359,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/settings/{key}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get the tenant/environment setting stored under the given key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Get setting by key",
+                "operationId": "getSettingByKey",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Setting key",
+                        "name": "key",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SettingResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/errors.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Server error",
+                        "schema": {
+                            "$ref": "#/definitions/errors.ErrorResponse"
+                        }
+                    }
+                },
+                "x-scope": "read"
+            }
+        },
         "/subscriptions": {
             "post": {
                 "security": [
@@ -27689,6 +27737,50 @@ const docTemplate = `{
                 }
             }
         },
+        "SettingResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "environment_id": {
+                    "description": "EnvironmentID is the environment identifier for the setting",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID is the unique identifier for the setting",
+                    "type": "string"
+                },
+                "key": {
+                    "description": "Key is the setting key",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/types.SettingKey"
+                        }
+                    ]
+                },
+                "status": {
+                    "$ref": "#/definitions/types.Status"
+                },
+                "tenant_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "updated_by": {
+                    "type": "string"
+                },
+                "value": {
+                    "description": "Value is the JSON value of the setting",
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
         "SourceUsageItem": {
             "type": "object",
             "properties": {
@@ -38639,6 +38731,59 @@ const docTemplate = `{
                 "RevenueReportGroupByCustomer",
                 "RevenueReportGroupByContract",
                 "RevenueReportGroupByPOB"
+            ]
+        },
+        "types.SettingKey": {
+            "type": "string",
+            "enum": [
+                "invoice_config",
+                "subscription_config",
+                "invoice_pdf_config",
+                "tenant_config",
+                "customer_onboarding",
+                "wallet_balance_alert_config",
+                "subscription_alert_config",
+                "entitlement_alert_config",
+                "prepare_processed_events_config",
+                "custom_analytics_config",
+                "customer_portal_config",
+                "event_ingestion_filter",
+                "bonus_credits_topup_config",
+                "payment_mandate_limits",
+                "draft_invoice_recompute_config",
+                "saml_config",
+                "wallet_topup_config",
+                "custom_currency_config",
+                "revenue_analytics_config",
+                "usage_alert_config",
+                "tax_config",
+                "commitments_v2",
+                "revenue_recognition_config"
+            ],
+            "x-enum-varnames": [
+                "SettingKeyInvoiceConfig",
+                "SettingKeySubscriptionConfig",
+                "SettingKeyInvoicePDFConfig",
+                "SettingKeyTenantConfig",
+                "SettingKeyCustomerOnboarding",
+                "SettingKeyWalletBalanceAlertConfig",
+                "SettingKeySubscriptionAlertConfig",
+                "SettingKeyEntitlementAlertConfig",
+                "SettingKeyPrepareProcessedEvents",
+                "SettingKeyCustomAnalytics",
+                "SettingKeyCustomerPortalConfig",
+                "SettingKeyEventIngestionFilter",
+                "SettingKeyBonusCreditsTopupConfig",
+                "SettingKeyPaymentMandateLimits",
+                "SettingKeyDraftInvoiceRecomputeConfig",
+                "SettingKeySAMLConfig",
+                "SettingKeyWalletTopupConfig",
+                "SettingKeyCustomCurrencyConfig",
+                "SettingKeyRevenueAnalyticsConfig",
+                "SettingKeyUsageAlertConfig",
+                "SettingKeyTaxConfig",
+                "SettingKeyCommitmentsV2",
+                "SettingKeyRevenueRecognitionConfig"
             ]
         },
         "types.TenantInternalStatus": {
