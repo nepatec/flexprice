@@ -395,10 +395,11 @@ func (s *addonService) DeleteAddon(ctx context.Context, id string) error {
 	}
 
 	// Check if addon is in use by any subscriptions
-	filter := types.NewAddonAssociationFilter()
+	now := clock.Now()
+	filter := types.NewNoLimitAddonAssociationFilter()
 	filter.AddonIDs = []string{id}
 	filter.AddonStatus = lo.ToPtr(string(types.AddonStatusActive))
-	filter.Limit = lo.ToPtr(1)
+	filter.ActiveAt = &now
 
 	activeSubscriptions, err := s.AddonAssociationRepo.List(ctx, filter)
 	if err != nil {
@@ -408,11 +409,12 @@ func (s *addonService) DeleteAddon(ctx context.Context, id string) error {
 	}
 
 	// Also check if any active line items exist for this addon
-	lineItemFilter := types.NewSubscriptionLineItemFilter()
+	lineItemFilter := types.NewNoLimitSubscriptionLineItemFilter()
 	lineItemFilter.EntityIDs = []string{id}
 	lineItemFilter.EntityType = lo.ToPtr(types.SubscriptionLineItemEntityTypeAddon)
 	lineItemFilter.Status = lo.ToPtr(types.StatusPublished)
-	lineItemFilter.Limit = lo.ToPtr(1)
+	lineItemFilter.ActiveFilter = true
+	lineItemFilter.CurrentPeriodStart = &now
 
 	activeLineItems, err := s.SubscriptionLineItemRepo.List(ctx, lineItemFilter)
 	if err != nil {
@@ -421,7 +423,25 @@ func (s *addonService) DeleteAddon(ctx context.Context, id string) error {
 			Mark(ierr.ErrSystem)
 	}
 
+	// Cancelled and archived subscriptions keep such associations and line items, only the others block the deletion.
+	var liveSubscriptions []*subscription.Subscription
 	if len(activeSubscriptions) > 0 || len(activeLineItems) > 0 {
+		subscriptionFilter := types.NewDefaultQueryFilter()
+		subscriptionFilter.Status = lo.ToPtr(types.StatusPublished)
+		subscriptionFilter.Limit = lo.ToPtr(1)
+		liveSubscriptions, err = s.SubRepo.List(ctx, &types.SubscriptionFilter{
+			QueryFilter: subscriptionFilter,
+			SubscriptionIDs: lo.Uniq(append(
+				lo.Map(activeSubscriptions, func(a *addonassociation.AddonAssociation, _ int) string { return a.EntityID }),
+				lo.Map(activeLineItems, func(li *subscription.SubscriptionLineItem, _ int) string { return li.SubscriptionID })...)),
+			SubscriptionStatus: lo.Without(types.AllSubscriptionStatuses(), types.SubscriptionStatusCancelled),
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	if len(liveSubscriptions) > 0 {
 		return ierr.NewError("cannot delete addon that is in use").
 			WithHint("Addon is currently active on one or more subscriptions. Remove it from all subscriptions before deleting.").
 			WithReportableDetails(map[string]interface{}{

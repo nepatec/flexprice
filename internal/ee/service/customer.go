@@ -402,7 +402,7 @@ func (s *customerService) DeleteCustomer(ctx context.Context, id string) error {
 
 	subscriptionFilter := types.NewSubscriptionFilter()
 	subscriptionFilter.CustomerID = id
-	subscriptionFilter.SubscriptionStatusNotIn = []types.SubscriptionStatus{types.SubscriptionStatusCancelled}
+	subscriptionFilter.SubscriptionStatus = []types.SubscriptionStatus{types.SubscriptionStatusActive, types.SubscriptionStatusPaused, types.SubscriptionStatusTrialing, types.SubscriptionStatusIncomplete}
 	subscriptionFilter.Limit = lo.ToPtr(1)
 	subscriptions, err := s.SubRepo.List(ctx, subscriptionFilter)
 	if err != nil {
@@ -426,7 +426,25 @@ func (s *customerService) DeleteCustomer(ctx context.Context, id string) error {
 			Mark(ierr.ErrInvalidOperation)
 	}
 
-	if err := s.CustomerRepo.Delete(ctx, customer); err != nil {
+	// Draft subscriptions do not block the deletion, they are discarded with the customer.
+	draftFilter := types.NewNoLimitSubscriptionFilter()
+	draftFilter.Status = lo.ToPtr(types.StatusPublished)
+	draftFilter.CustomerID = id
+	draftFilter.SubscriptionStatus = []types.SubscriptionStatus{types.SubscriptionStatusDraft}
+	drafts, err := s.SubRepo.List(ctx, draftFilter)
+	if err != nil {
+		return err
+	}
+
+	subSvc := &subscriptionService{ServiceParams: s.ServiceParams}
+	if err := s.DB.WithTx(ctx, func(ctx context.Context) error {
+		for _, draft := range drafts {
+			if err := subSvc.archiveDraftCheckoutSubscription(ctx, draft.ID); err != nil {
+				return err
+			}
+		}
+		return s.CustomerRepo.Delete(ctx, customer)
+	}); err != nil {
 		return err
 	}
 
