@@ -6321,6 +6321,30 @@ definitions:
           $ref: '#/definitions/ViewResponse'
         type: array
     type: object
+  ManualBalanceDebitRequest:
+    properties:
+      credits:
+        description: credits is the number of credits to debit from the wallet
+        type: string
+      description:
+        description: description to add any specific details about the transaction
+        type: string
+      idempotency_key:
+        description: idempotency_key is a unique key for the transaction
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/types.Metadata'
+        description: metadata is a map of key-value pairs to store any additional
+          information about the transaction
+      transaction_reason:
+        allOf:
+        - $ref: '#/definitions/types.TransactionReason'
+        description: transaction_reason is the reason for the transaction
+    required:
+    - idempotency_key
+    - transaction_reason
+    type: object
   MatchedMeter:
     properties:
       event_name:
@@ -26743,6 +26767,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get wallet balance
+      tags:
+      - Wallets
+  /wallets/{id}/debit:
+    post:
+      consumes:
+      - application/json
+      description: Debit credits from a wallet manually. The idempotency key makes
+        a repeated request fail instead of debiting twice.
+      operationId: debitWallet
+      parameters:
+      - description: Wallet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Debit request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ManualBalanceDebitRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/WalletResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/errors.ErrorResponse'
+        "404":
+          description: Resource not found
+          schema:
+            $ref: '#/definitions/errors.ErrorResponse'
+        "409":
+          description: Idempotency key was used before
+          schema:
+            $ref: '#/definitions/errors.ErrorResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/errors.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Debit wallet
       tags:
       - Wallets
   /wallets/{id}/terminate:

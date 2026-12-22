@@ -17584,6 +17584,96 @@
         ]
       }
     },
+    "/wallets/{id}/debit": {
+      "post": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Debit wallet",
+        "description": "Debit credits from a wallet manually. The idempotency key makes a repeated request fail instead of debiting twice.",
+        "operationId": "debitWallet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Wallet ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Debit request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualBalanceDebitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency key was used before",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "x-codegen-request-body-name": "request"
+      }
+    },
     "/wallets/{id}/terminate": {
       "post": {
         "tags": [
@@ -28043,6 +28133,33 @@
             "items": {
               "$ref": "#/components/schemas/ViewResponse"
             }
+          }
+        }
+      },
+      "ManualBalanceDebitRequest": {
+        "required": [
+          "idempotency_key",
+          "transaction_reason"
+        ],
+        "type": "object",
+        "properties": {
+          "credits": {
+            "type": "string",
+            "description": "credits is the number of credits to debit from the wallet"
+          },
+          "description": {
+            "type": "string",
+            "description": "description to add any specific details about the transaction"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "idempotency_key is a unique key for the transaction"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/types.Metadata"
+          },
+          "transaction_reason": {
+            "$ref": "#/components/schemas/types.TransactionReason"
           }
         }
       },

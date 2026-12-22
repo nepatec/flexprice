@@ -526,6 +526,21 @@ func (h *WalletHandler) ModifyWallet(c *gin.Context) {
 	c.JSON(http.StatusOK, modified)
 }
 
+// @Summary Debit wallet
+// @ID debitWallet
+// @Description Debit credits from a wallet manually. The idempotency key makes a repeated request fail instead of debiting twice.
+// @Tags Wallets
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Wallet ID"
+// @Param request body dto.ManualBalanceDebitRequest true "Debit request"
+// @Success 200 {object} dto.WalletResponse
+// @Failure 400 {object} ierr.ErrorResponse "Invalid request"
+// @Failure 404 {object} ierr.ErrorResponse "Resource not found"
+// @Failure 409 {object} ierr.ErrorResponse "Idempotency key was used before"
+// @Failure 500 {object} ierr.ErrorResponse "Server error"
+// @Router /wallets/{id}/debit [post]
 func (h *WalletHandler) ManualBalanceDebit(c *gin.Context) {
 	walletID := c.Param("id")
 	if walletID == "" {
