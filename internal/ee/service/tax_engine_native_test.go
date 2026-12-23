@@ -51,6 +51,7 @@ func TestGetBillerInfo_PaymentInstructions(t *testing.T) {
 		wantIBAN string
 	}{
 		{"iban and bic", map[string]string{"iban": "DE02100100100006820101", "bic": "PBNKDEFF"}, "IBAN DE02100100100006820101 · BIC PBNKDEFF", "DE02100100100006820101"},
+		{"iban, bic and bank name", map[string]string{"iban": "DE02100100100006820101", "bic": "PBNKDEFF", "bank_name": "Postbank"}, "Postbank · IBAN DE02100100100006820101 · BIC PBNKDEFF", "DE02100100100006820101"},
 		{"iban only", map[string]string{"iban": "DE02100100100006820101"}, "IBAN DE02100100100006820101", "DE02100100100006820101"},
 		{"bic without iban", map[string]string{"bic": "PBNKDEFF"}, "", ""},
 		{"none", nil, "", ""},

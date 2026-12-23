@@ -4016,6 +4016,9 @@ func (s *invoiceService) getBillerInfo(t *tenant.Tenant, taxIDs []types.TaxIdent
 		if bic := t.Metadata["bic"]; bic != "" {
 			billerInfo.PaymentInstructions += " · BIC " + bic
 		}
+		if bank := t.Metadata["bank_name"]; bank != "" {
+			billerInfo.PaymentInstructions = bank + " · " + billerInfo.PaymentInstructions
+		}
 	}
 
 	if t.BillingDetails != (tenant.TenantBillingDetails{}) {

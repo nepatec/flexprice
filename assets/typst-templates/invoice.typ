@@ -1,4 +1,4 @@
-#import "default.typ" as template
+#import "nepatec.typ" as template
 
 #let invoice-data = json(sys.inputs.path)
 #if "xml" in sys.inputs { pdf.attach("/factur-x.xml", read(sys.inputs.xml, encoding: none), relationship: "alternative", mime-type: "text/xml", description: "Factur-X/ZUGFeRD invoice") }
@@ -9,7 +9,7 @@
   if v == none { () } else { v }
 }
 
-#show: template.default-invoice.with(
+#show: template.nepatec-invoice.with(
   currency: invoice-data.at("currency", default: "$"),
   precision: invoice-data.at("precision", default: 2),
   banner-image: if "banner_image" in invoice-data {
@@ -17,6 +17,7 @@
   },
   invoice-status: invoice-data.at("invoice_status", default: "DRAFT"),
   invoice-number: invoice-data.at("invoice_number", default: ""),
+  po-number: invoice-data.at("po_number", default: ""),
   issuing-date: invoice-data.at("issuing_date", default: ""),
   due-date: invoice-data.at("due_date", default: ""),
   amount-due: invoice-data.at("amount_due", default: 0),
